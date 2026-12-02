@@ -52,6 +52,14 @@
       margin: 0;
       color: var(--muted);
     }
+    .subtitle a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .subtitle a:hover {
+      color: var(--accent);
+    }
     .talks {
       display: grid;
       gap: 1rem;
@@ -127,7 +135,7 @@
   <main>
     <header>
       <h1>Talks</h1>
-      <p class="subtitle">Presentation slides by Kjartan Aanestad (Fivla)</p>
+      <p class="subtitle">Presentation slides by <a href="https://www.linkedin.com/in/kjartanaa/">Kjartan Aanestad</a> (Fivla)</p>
     </header>
 
     <section class="talks">
