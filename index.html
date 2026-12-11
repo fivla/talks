@@ -83,6 +83,19 @@
       margin: 0;
       color: var(--muted);
     }
+    .talk-events {
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .talk-events a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .talk-events a:hover {
+      color: var(--accent);
+    }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -168,7 +181,7 @@
         container.replaceChildren(p);
       };
 
-      const safeUrl = (value) => {
+      const safeLocalUrl = (value) => {
         const url = new URL(value, window.location.href);
         if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.origin !== window.location.origin) {
           return null;
@@ -176,13 +189,33 @@
         return url.href;
       };
 
+      const safeExternalUrl = (value) => {
+        try {
+          const url = new URL(value);
+          return url.protocol === 'https:' ? url.href : null;
+        } catch {
+          return null;
+        }
+      };
+
+      const eventLabel = (event) => {
+        const year = typeof event.date === 'string' ? event.date.slice(0, 4) : '';
+        return year && !event.name.includes(year) ? `${event.name} ${year}` : event.name;
+      };
+
       try {
         const res = await fetch('./talks.json', { headers: { accept: 'application/json' } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const talks = Array.isArray(data?.talks)
-          ? data.talks.slice().sort((a, b) => (b.year ?? 0) - (a.year ?? 0))
-          : [];
+        const talks = (Array.isArray(data?.talks) ? data.talks : [])
+          .map((talk) => {
+            const events = (Array.isArray(talk.events) ? talk.events : [])
+              .slice()
+              .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')));
+            const latest = events[0]?.date ?? (talk.year != null ? String(talk.year) : '');
+            return { ...talk, events, latest };
+          })
+          .sort((a, b) => b.latest.localeCompare(a.latest));
 
         if (talks.length === 0) {
           showStatus('No talks published yet.');
@@ -195,7 +228,9 @@
           article.className = 'talk';
           if (talk.lang) article.lang = talk.lang;
 
-          const metaParts = [talk.year, talk.topic].filter(Boolean);
+          const metaParts = talk.events.length > 0
+            ? [talk.topic].filter(Boolean)
+            : [talk.year, talk.topic].filter(Boolean);
           if (metaParts.length > 0) {
             const meta = document.createElement('div');
             meta.className = 'talk-meta';
@@ -213,10 +248,30 @@
             article.appendChild(desc);
           }
 
+          if (talk.events.length > 0) {
+            const eventsEl = document.createElement('div');
+            eventsEl.className = 'talk-events';
+            eventsEl.appendChild(document.createTextNode('Presented at '));
+            talk.events.forEach((event, i) => {
+              if (i > 0) eventsEl.appendChild(document.createTextNode(' \u00b7 '));
+              const label = eventLabel(event);
+              const href = event.url ? safeExternalUrl(event.url) : null;
+              if (href) {
+                const link = document.createElement('a');
+                link.href = href;
+                link.textContent = label;
+                eventsEl.appendChild(link);
+              } else {
+                eventsEl.appendChild(document.createTextNode(label));
+              }
+            });
+            article.appendChild(eventsEl);
+          }
+
           const actions = document.createElement('div');
           actions.className = 'actions';
 
-          const slidesHref = talk.slides ? safeUrl(talk.slides) : null;
+          const slidesHref = talk.slides ? safeLocalUrl(talk.slides) : null;
           if (slidesHref) {
             const link = document.createElement('a');
             link.className = 'btn btn-primary';
@@ -225,7 +280,7 @@
             actions.appendChild(link);
           }
 
-          const pdfHref = talk.pdf ? safeUrl(talk.pdf) : null;
+          const pdfHref = talk.pdf ? safeLocalUrl(talk.pdf) : null;
           if (pdfHref) {
             const link = document.createElement('a');
             link.className = 'btn btn-secondary';

@@ -2,12 +2,23 @@
   "talks": [
     {
       "title": "Kotlin Coroutines in Ktor",
-      "year": 2026,
       "topic": "Kotlin & Ktor",
       "lang": "en",
       "description": "What you need to know about how Ktor uses Kotlin Coroutines under the hood, structured concurrency, cancellation, and lessons learned.",
       "slides": "kotlin-coroutines-in-ktor/",
-      "pdf": "kotlin-coroutines-in-ktor/slidev-exported.pdf"
+      "pdf": "kotlin-coroutines-in-ktor/slidev-exported.pdf",
+      "events": [
+        {
+          "name": "Oslo Kotlin Meetup",
+          "date": "2026-11-17",
+          "url": "https://www.meetup.com/meetup-group-nwerbymu/events/316784677/"
+        },
+        {
+          "name": "JavaZone 2026",
+          "date": "2026-09-03",
+          "url": "https://2026.javazone.no/program/78314dc8-8a5b-4aca-9795-f875c142cb04"
+        }
+      ]
     }
   ]
 }
