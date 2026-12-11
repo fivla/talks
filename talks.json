@@ -1,0 +1,13 @@
+{
+  "talks": [
+    {
+      "title": "Kotlin Coroutines in Ktor",
+      "year": 2026,
+      "topic": "Kotlin & Ktor",
+      "lang": "en",
+      "description": "What you need to know about how Ktor uses Kotlin Coroutines under the hood, structured concurrency, cancellation, and lessons learned.",
+      "slides": "kotlin-coroutines-in-ktor/",
+      "pdf": "kotlin-coroutines-in-ktor/slidev-exported.pdf"
+    }
+  ]
+}

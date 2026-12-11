@@ -80,13 +80,21 @@
       font-size: 1.25rem;
     }
     .talk p {
-      margin: 0 0 1.25rem;
+      margin: 0;
       color: var(--muted);
     }
     .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+    .talks-status {
+      margin: 0;
+      color: var(--muted);
+    }
+    .talks-status a {
+      color: var(--accent);
     }
     .btn {
       display: inline-flex;
@@ -138,16 +146,10 @@
       <p class="subtitle">Presentation slides by <a href="https://www.linkedin.com/in/kjartanaa/">Kjartan Aanestad</a> (Fivla)</p>
     </header>
 
-    <section class="talks">
-      <article class="talk">
-        <div class="talk-meta">2026 &middot; Kotlin &amp; Ktor</div>
-        <h2>Kotlin Coroutines in Ktor</h2>
-        <p>What you need to know about how Ktor uses Kotlin Coroutines under the hood, structured concurrency, cancellation, and lessons learned.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="./kotlin-coroutines-in-ktor/">View Slides</a>
-          <a class="btn btn-secondary" href="./kotlin-coroutines-in-ktor/slidev-exported.pdf">Download PDF</a>
-        </div>
-      </article>
+    <section class="talks" id="talks">
+      <noscript>
+        <p class="talks-status">Enable JavaScript to view the talks list, or inspect <a href="./talks.json">talks.json</a>.</p>
+      </noscript>
     </section>
 
     <footer>
@@ -155,5 +157,92 @@
       <a href="https://github.com/fivla">GitHub</a>
     </footer>
   </main>
+
+  <script>
+    (async () => {
+      const container = document.getElementById('talks');
+      const showStatus = (text) => {
+        const p = document.createElement('p');
+        p.className = 'talks-status';
+        p.textContent = text;
+        container.replaceChildren(p);
+      };
+
+      const safeUrl = (value) => {
+        const url = new URL(value, window.location.href);
+        if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.origin !== window.location.origin) {
+          return null;
+        }
+        return url.href;
+      };
+
+      try {
+        const res = await fetch('./talks.json', { headers: { accept: 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const talks = Array.isArray(data?.talks)
+          ? data.talks.slice().sort((a, b) => (b.year ?? 0) - (a.year ?? 0))
+          : [];
+
+        if (talks.length === 0) {
+          showStatus('No talks published yet.');
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        for (const talk of talks) {
+          const article = document.createElement('article');
+          article.className = 'talk';
+          if (talk.lang) article.lang = talk.lang;
+
+          const metaParts = [talk.year, talk.topic].filter(Boolean);
+          if (metaParts.length > 0) {
+            const meta = document.createElement('div');
+            meta.className = 'talk-meta';
+            meta.textContent = metaParts.join(' \u00b7 ');
+            article.appendChild(meta);
+          }
+
+          const heading = document.createElement('h2');
+          heading.textContent = talk.title;
+          article.appendChild(heading);
+
+          if (talk.description) {
+            const desc = document.createElement('p');
+            desc.textContent = talk.description;
+            article.appendChild(desc);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+
+          const slidesHref = talk.slides ? safeUrl(talk.slides) : null;
+          if (slidesHref) {
+            const link = document.createElement('a');
+            link.className = 'btn btn-primary';
+            link.href = slidesHref;
+            link.textContent = 'View Slides';
+            actions.appendChild(link);
+          }
+
+          const pdfHref = talk.pdf ? safeUrl(talk.pdf) : null;
+          if (pdfHref) {
+            const link = document.createElement('a');
+            link.className = 'btn btn-secondary';
+            link.href = pdfHref;
+            link.textContent = 'Download PDF';
+            actions.appendChild(link);
+          }
+
+          if (actions.childElementCount > 0) article.appendChild(actions);
+          fragment.appendChild(article);
+        }
+
+        container.replaceChildren(fragment);
+      } catch {
+        showStatus('Could not load talks right now.');
+      }
+    })();
+  </script>
 </body>
 </html>
