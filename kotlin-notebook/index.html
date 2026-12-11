@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="nb">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notebooks er ikke bare Python - Hva med å kode de i Kotlin med Kotlin Notebook?</title>
+  <link rel="icon" href="../kotlin-coroutines-in-ktor/favicon.svg">
+
+  <link rel="stylesheet" href="reveal.js/dist/reveal.css">
+  <link rel="stylesheet" href="assets/custom.css">
+  <link rel="stylesheet" href="reveal.js/dist/theme/solarized.css" id="theme">
+  <link rel="stylesheet" href="reveal.js/plugin/highlight/monokai.css">
+  <style type="text/css" media="screen">
+    .slides section.has-dark-background,
+    .slides section.has-dark-background h3 {
+      color: #fff;
+    }
+
+    .slides section.has-light-background,
+    .slides section.has-light-background h3 {
+      color: #222;
+    }
+  </style>
+</head>
+
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    <section>
+      <h3>Notebooks er ikke bare Python</h3>
+      <h3>Hva med å kode de i Kotlin med Kotlin Notebook?</h3>
+    </section>
+
+    <section data-tet-logo>
+      <h3>Om meg</h3>
+      <ul>
+        <li>Selvstendig konsulent</li>
+        <li>Jobber i prosjekt hos Tet Digital</li>
+      </ul>
+      <img src="assets/javazone2025-about-me.jpeg" height="300" alt="Kjartan">
+      <h5>Kjartan Aanestad</h5>
+    </section>
+
+    <section data-transition="zoom">
+      <h3>Agenda</h3>
+      <ul>
+        <li>Kort om Kotlin Notebook</li>
+        <li>Demo - Intro</li>
+        <li>Kotlin Notebook hos Tet Digital</li>
+        <li>Demo - Hvordan vi bruker det hos Tet</li>
+      </ul>
+    </section>
+
+    <section data-transition="zoom">
+      <h2>Kotlin Notebook</h2>
+      <ul>
+        <li>Kotlin Kernel for Jupyter</li>
+        <li>Notebooks med Kotlin i stedet for Python</li>
+        <li>Juli 2023 - plugin til IntelliJ IDEA</li>
+        <li>April 2025 - integrert i Intellij IDEA</li>
+      </ul>
+    </section>
+
+    <section data-transition="zoom">
+      <h2>Kotlin Notebook demo</h2>
+      <ul>
+        <li></li>
+      </ul>
+    </section>
+
+    <section data-tet-logo data-transition="zoom-in fade-out">
+      <h3>Kotlin Notebook hos Tet Digital</h3>
+      <ul>
+        <li>Ny app for billettkontroll</li>
+        <li>App &amp; Backend utviklet i Kotlin</li>
+        <li>Aurora Serverless &amp; Kafka</li>
+        <li>Kubernetes &amp; AWS</li>
+      </ul>
+    </section>
+
+    <section data-tet-logo data-transition="zoom-in fade-out">
+      <h3>Hva vi bruker Kotlin Notebook til</h3>
+      <ul>
+        <li>Operasjonelle oppgaver
+          <ul>
+            <li>Komplettere data</li>
+            <li>Midlertidige batch jobber</li>
+            <li>Engangsoppgaver</li>
+            <li>Prod issues</li>
+          </ul>
+        </li>
+        <li>Oppgaver man tidligere gjerne løste med shell scripting</li>
+      </ul>
+    </section>
+
+    <section data-tet-logo data-transition="convex">
+      <section data-tet-logo>
+        <h3>Integrere notebooks i prosjekt repo'et</h3>
+        <ul>
+          <li>IntelliJ <span class="heart">♥</span> Kotlin Notebook</li>
+          <li>Egen adskilt source struktur</li>
+          <li>Gjenbruk av kode</li>
+          <li>Integrasjoner</li>
+        </ul>
+      </section>
+
+      <section data-tet-logo>
+        <h4 class="code">build.gradle.kts</h4>
+        <pre><code data-trim data-noescape class="language-kotlin" data-ln-start-from="50" data-line-numbers="0-11|13-15|22-24">
+sourceSets {
+    val main by getting
+
+    create("notebook")
+    named&lt;SourceSet&gt;("notebook") {
+        kotlin.srcDir("src/notebook/kotlin")
+        resources.srcDir("src/notebook/resources")
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
+
+val notebookImplementation by configurations.getting {
+    extendsFrom(configurations.implementation.get())
+}
+
+dependencies {
+  // main and test dependencies
+  implementation(kotlin("stdlib"))
+
+  // Notebook specific dependencies
+  notebookImplementation("aws.sdk.kotlin:sts:1.4.119")
+  notebookImplementation("aws.sdk.kotlin:ssm:1.4.119")
+  notebookImplementation("io.kubernetes:client-java:24.0.0")
+}
+</code></pre>
+      </section>
+    </section>
+
+    <section data-tet-logo>
+      <section data-tet-logo data-transition="zoom">
+        <h3>Kotlin Notebook spesifikk kode</h3>
+        <ul>
+          <li>Konfig variabler &amp; secrets</li>
+          <li>Kubernetes &amp; AWS integrasjon</li>
+          <li>DB credentials</li>
+        </ul>
+      </section>
+
+      <section data-tet-logo data-transition="zoom">
+        <h3>Miljøvariabler og secrets</h3>
+        <ul>
+          <li><code>application.yaml</code> refererer til miljøvariabler</li>
+          <li>Ønsker ikke secrets lokalt</li>
+          <li>Integrerer mot Kubernetes og AWS SSM</li>
+        </ul>
+      </section>
+
+      <section data-tet-logo data-transition="zoom">
+        <h3>Database</h3>
+        <ul>
+          <li>Amazon Aurora Serverless</li>
+          <li>Exposed - Kotlin SQL bibliotek</li>
+          <li>Tilgang via tunnel</li>
+          <li>Personlig bruker - Password Manager støtte</li>
+        </ul>
+      </section>
+
+      <section data-tet-logo data-transition="zoom">
+        <h3>Kafka</h3>
+        <ul>
+          <li>Kubernetes API mot dedikert node</li>
+          <li>Bruker <code>kcat</code> og <code>jq</code></li>
+        </ul>
+      </section>
+    </section>
+
+    <section data-tet-logo>
+      <h3>Demo - Kotlin Notebook hos Tet Digital</h3>
+      <div class="image-row">
+        <div class="image-box">
+          <img src="assets/sk-app-start-vakt.png" alt="SmartKontroll App - Start vakt">
+          <div class="caption">SmartKontroll App</div>
+        </div>
+        <div class="image-box">
+          <img src="assets/sk-app-konfigurer-klikk.png" alt="SmartKontroll App - Konfigurer">
+          <div class="caption"></div>
+        </div>
+        <div class="image-box">
+          <img src="assets/vibrant-konfigurer-login.png" alt="Vibrant App">
+          <div class="caption">Vibrant App</div>
+        </div>
+      </div>
+    </section>
+
+    <section data-tet-logo>
+      <h3>Tips &amp; tricks</h3>
+      <ul>
+        <li>Kotlin versjonen i Kernel'en</li>
+        <li>Output fra kjøring er en del av .ipynb filen</li>
+        <li>Bli med i Slack kanalen til Kotlin</li>
+      </ul>
+    </section>
+
+    <section data-tet-logo>
+      <h3>Takk for meg</h3>
+      <ul>
+        <li>Kotlin Notebook demo (første demo) tilgjengelig på Github</li>
+        <li>LinkedIn: <a href="https://linkedin.com/in/kjartanaa">linkedin.com/in/kjartanaa</a></li>
+      </ul>
+    </section>
+
+  </div>
+</div>
+
+<div class="corner-logo">
+  <img src="assets/tet-logo.svg" alt="Logo">
+</div>
+
+<script src="reveal.js/dist/reveal.js"></script>
+<script src="reveal.js/plugin/highlight/highlight.js"></script>
+<script>
+  const updateCornerLogo = (slide) => {
+    const logo = document.querySelector('.corner-logo');
+    logo.style.display = slide && slide.hasAttribute('data-tet-logo') ? 'block' : 'none';
+  };
+
+  Reveal.initialize({
+    center: true,
+    history: true,
+    plugins: [RevealHighlight]
+  });
+
+  Reveal.on('ready', event => updateCornerLogo(event.currentSlide));
+  Reveal.on('slidechanged', event => updateCornerLogo(event.currentSlide));
+</script>
+
+</body>
+</html>

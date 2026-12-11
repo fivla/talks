@@ -7,6 +7,8 @@ Published presentation slides by Kjartan Aanestad (Fivla), hosted on GitHub Page
 - **Kotlin Coroutines in Ktor** (2026)
   - [Interactive slides](https://fivla.github.io/talks/kotlin-coroutines-in-ktor/)
   - [PDF](https://fivla.github.io/talks/kotlin-coroutines-in-ktor/slidev-exported.pdf)
+- **Notebooks er ikke bare Python - Hva med å kode de i Kotlin med Kotlin Notebook?** (2025)
+  - [Interactive slides](https://fivla.github.io/talks/kotlin-notebook/)
 
 ## Adding a talk
 
