@@ -228,9 +228,10 @@
           article.className = 'talk';
           if (talk.lang) article.lang = talk.lang;
 
+          const speakers = Array.isArray(talk.speakers) ? talk.speakers.filter(Boolean) : [];
           const metaParts = talk.events.length > 0
-            ? [talk.topic].filter(Boolean)
-            : [talk.year, talk.topic].filter(Boolean);
+            ? [talk.topic, speakers.join(', ')].filter(Boolean)
+            : [talk.year, talk.topic, speakers.join(', ')].filter(Boolean);
           if (metaParts.length > 0) {
             const meta = document.createElement('div');
             meta.className = 'talk-meta';

@@ -2,6 +2,7 @@
   "talks": [
     {
       "title": "Kotlin Coroutines in Ktor",
+      "speakers": ["Kjartan Aanestad"],
       "topic": "Kotlin & Ktor",
       "lang": "en",
       "description": "What you need to know about how Ktor uses Kotlin Coroutines under the hood, structured concurrency, cancellation, and lessons learned.",
@@ -22,6 +23,7 @@
     },
     {
       "title": "Notebooks er ikke bare Python - Hva med å kode de i Kotlin med Kotlin Notebook?",
+      "speakers": ["Kjartan Aanestad"],
       "topic": "Kotlin Notebook",
       "lang": "nb",
       "description": "En introduksjon til Kotlin Notebook i IntelliJ IDEA – hvordan du kan integrere notebooks i kodebasen og bruke dem til operasjonelle oppgaver.",

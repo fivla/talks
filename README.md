@@ -20,7 +20,8 @@ Published presentation slides by Kjartan Aanestad (Fivla), hosted on GitHub Page
      - `date` (required): `"YYYY"`, `"YYYY-MM"`, or `"YYYY-MM-DD"`.
      - `url` (optional): any `https://` link to the event's page for the talk.
      - Events are shown newest first, and talks are sorted by their latest event. When `events` is present, `year` can be omitted; a talk without `events` still needs `year`.
-   - Other optional fields: `topic`, `lang` (language of the talk, e.g. `"en"` or `"nb"`), `description` (shown on `index.html`, ignored by `fivla.no`), and `pdf` (path relative to `https://fivla.github.io/talks/`).
+   - `speakers` (optional): list of speaker names (e.g. `["Kjartan Aanestad"]`), so a talk can have one or more speakers.
+   - Other optional fields: `topic`, `lang` (language of the talk, e.g. `"en"` or `"nb"`), `description`, and `pdf` (path relative to `https://fivla.github.io/talks/`).
    - Links in `slides` and `pdf` must stay within `https://fivla.github.io/talks/`.
 3. Push to `main` and wait for GitHub Pages to publish the change.
 4. Rebuild **fivla.no** so the new talk appears there: in the `fivla/fivla-web` repository, go to **Actions → CI and deploy → Run workflow** on `main` (any push to `fivla-web`'s `main` also triggers a rebuild).
